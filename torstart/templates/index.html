@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.title}}</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background: #0a0a0a; color: #00ff41; line-height: 1.6; margin: 0; padding: 0; }
+        .header { background: #111; border-bottom: 2px solid #00ff41; padding: 2rem 0; text-align: center; }
+        .header h1 { font-size: 3rem; margin: 0; text-shadow: 0 0 10px #00ff41; }
+        .header p { color: #888; margin-top: 0.5rem; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .warning { background: #001a33; border: 1px solid #0088ff; color: #0088ff; padding: 1rem; margin-bottom: 2rem; text-align: center; }
+        .sites-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem; }
+        .site-card { background: #111; border: 1px solid #333; padding: 2rem; transition: all 0.3s ease; }
+        .site-card:hover { border-color: #00ff41; box-shadow: 0 0 15px rgba(0, 255, 65, 0.3); }
+        .site-card h3 { margin: 0 0 1rem 0; }
+        .site-card h3 a { color: #00ff41; text-decoration: none; font-size: 1.3rem; }
+        .site-card h3 a:hover { text-shadow: 0 0 5px #00ff41; }
+        .site-card p { color: #ccc; margin: 0.5rem 0; }
+        .category { background: #333; color: #00ff41; padding: 0.3rem 0.8rem; font-size: 0.8rem; display: inline-block; margin-top: 1rem; }
+        .footer { background: #111; border-top: 2px solid #333; padding: 2rem 0; margin-top: 3rem; text-align: center; color: #666; }
+        @media (max-width: 768px) { .header h1 { font-size: 2rem; } .sites-grid { grid-template-columns: 1fr; gap: 1rem; } .container { padding: 1rem; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>TorStart</h1>
+        <p>Secure Onion Directory - Privacy First</p>
+    </div>
+
+    <div class="container">
+        <div class="warning">
+            ⚠️ For maximum security, access this site through Tor Browser
+        </div>
+
+        <div class="sites-grid">
+            {{range .sites}}
+            <div class="site-card">
+                <h3><a href="/site/{{.Subdomain}}">{{.Name}}</a></h3>
+                <p>{{.Description}}</p>
+                <div class="category">{{.Category}}</div>
+            </div>
+            {{end}}
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>TorStart Directory - No logs • No JavaScript • Maximum Privacy</p>
+    </div>
+</body>
+</html>

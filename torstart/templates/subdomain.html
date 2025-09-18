@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.title}}</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background: #0a0a0a; color: #00ff41; line-height: 1.6; margin: 0; padding: 0; }
+        .header { background: #111; border-bottom: 2px solid #00ff41; padding: 1.5rem 0; text-align: center; }
+        .header h1 { font-size: 2.5rem; margin: 0; color: #00ff41; text-shadow: 0 0 10px #00ff41; }
+        .header p { color: #888; margin-top: 0.5rem; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
+        .section { margin-bottom: 3rem; }
+        .section-title { color: #00ff41; font-size: 1.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid #333; padding-bottom: 0.5rem; }
+        .url-list { list-style: none; padding: 0; }
+        .url-item { background: #111; border: 1px solid #333; margin-bottom: 1rem; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .url-info { flex: 1; }
+        .url-link { color: #00ff41; text-decoration: none; font-family: monospace; font-size: 0.9rem; word-break: break-all; }
+        .url-link:hover { text-shadow: 0 0 5px #00ff41; }
+        .url-desc { color: #888; font-size: 0.8rem; margin-top: 0.5rem; }
+        .btn { background: none; border: 1px solid #00ff41; color: #00ff41; padding: 0.5rem 1rem; cursor: pointer; font-family: inherit; font-size: 0.9rem; transition: all 0.3s ease; text-decoration: none; display: inline-block; }
+        .btn:hover { background: #00ff41; color: #000; }
+        .btn.verified { border-color: #4CAF50; color: #4CAF50; }
+        .btn.verified:hover { background: #4CAF50; }
+        .news-item { background: #111; border: 1px solid #333; padding: 1.5rem; margin-bottom: 1rem; }
+        .news-title { color: #00ff41; font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .news-meta { color: #666; font-size: 0.8rem; margin-bottom: 1rem; }
+        .news-content { color: #ccc; line-height: 1.6; }
+        .subscribe-section { background: #111; border: 2px solid #333; padding: 2rem; margin-top: 2rem; }
+        .subscribe-title { color: #00ff41; margin-bottom: 1.5rem; font-size: 1.5rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; color: #ccc; margin-bottom: 0.5rem; }
+        .form-input { width: 100%; background: #000; border: 1px solid #333; color: #00ff41; padding: 1rem; font-family: monospace; font-size: 1rem; }
+        .form-input:focus { outline: none; border-color: #00ff41; box-shadow: 0 0 5px rgba(0, 255, 65, 0.3); }
+        .btn-primary { background: none; border: 2px solid #00ff41; color: #00ff41; padding: 1rem 2rem; cursor: pointer; font-family: inherit; font-size: 1rem; transition: all 0.3s ease; }
+        .btn-primary:hover { background: #00ff41; color: #000; }
+        .back-link { display: inline-block; margin-bottom: 2rem; color: #888; text-decoration: none; }
+        .back-link:hover { color: #00ff41; }
+        @media (max-width: 768px) { .url-item { flex-direction: column; align-items: stretch; } .container { padding: 1rem; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{.site.Name}}</h1>
+        <p>{{.site.Description}}</p>
+    </div>
+
+    <div class="container">
+        <a href="/" class="back-link">← Back to Directory</a>
+
+        <div class="section">
+            <h2 class="section-title">Available Onion URLs</h2>
+            {{if .urls}}
+            <ul class="url-list">
+                {{range .urls}}
+                <li class="url-item">
+                    <div class="url-info">
+                        <a href="http://{{.URL}}" class="url-link" target="_blank" rel="noopener">{{.URL}}</a>
+                        <div class="url-desc">{{.Description}}</div>
+                    </div>
+                    <div class="url-actions">
+                        {{if .IsVerified}}
+                        <span class="btn verified">✓ Verified</span>
+                        {{else}}
+                        <span class="btn">Unverified</span>
+                        {{end}}
+                    </div>
+                </li>
+                {{end}}
+            </ul>
+            {{else}}
+            <p style="color: #888;">No URLs available yet.</p>
+            {{end}}
+        </div>
+
+        {{if .news}}
+        <div class="section">
+            <h2 class="section-title">Latest News</h2>
+            {{range .news}}
+            <div class="news-item">
+                <h3 class="news-title">{{.Title}}</h3>
+                <div class="news-meta">{{.CreatedAt.Format "2006-01-02 15:04"}}</div>
+                <div class="news-content">{{.Content}}</div>
+            </div>
+            {{end}}
+        </div>
+        {{end}}
+
+        <div class="subscribe-section">
+            <h3 class="subscribe-title">Subscribe to Updates</h3>
+            <form method="post" action="/subscribe">
+                <input type="hidden" name="site_id" value="{{.site.ID}}">
+                <div class="form-group">
+                    <label for="xmpp">XMPP Address:</label>
+                    <input type="email" id="xmpp" name="xmpp" class="form-input" 
+                           placeholder="your@jabber.server" required>
+                </div>
+                <button type="submit" class="btn-primary">Subscribe</button>
+            </form>
+            <p style="color: #666; margin-top: 1rem; font-size: 0.9rem;">
+                You'll receive a verification code via XMPP from otp@torstart.link
+            </p>
+        </div>
+    </div>
+</body>
+</html>

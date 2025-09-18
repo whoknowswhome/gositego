@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.title}}</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background: #0a0a0a; color: #00ff41; line-height: 1.6; margin: 0; padding: 0; }
+        .header { background: #111; border-bottom: 2px solid #ff4444; padding: 1.5rem 0; text-align: center; }
+        .header h1 { font-size: 2.5rem; margin: 0; color: #ff4444; text-shadow: 0 0 10px #ff4444; }
+        .header p { color: #888; margin-top: 0.5rem; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .warning { background: #330000; border: 1px solid #ff4444; color: #ff4444; padding: 1rem; margin-bottom: 2rem; text-align: center; }
+        .sites-table { width: 100%; border-collapse: collapse; margin-top: 2rem; }
+        .sites-table th, .sites-table td { border: 1px solid #333; padding: 1rem; text-align: left; }
+        .sites-table th { background: #111; color: #ff4444; }
+        .sites-table td { background: #0a0a0a; }
+        .btn { background: none; border: 1px solid #00ff41; color: #00ff41; padding: 0.5rem 1rem; cursor: pointer; font-family: inherit; font-size: 0.9rem; transition: all 0.3s ease; text-decoration: none; display: inline-block; margin-right: 0.5rem; }
+        .btn:hover { background: #00ff41; color: #000; }
+        .btn-danger { border-color: #ff4444; color: #ff4444; }
+        .btn-danger:hover { background: #ff4444; }
+        .form-section { background: #111; border: 1px solid #333; padding: 2rem; margin-bottom: 2rem; }
+        .form-title { color: #ff4444; margin-bottom: 1.5rem; font-size: 1.5rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; color: #ccc; margin-bottom: 0.5rem; }
+        .form-input, .form-textarea { width: 100%; background: #000; border: 1px solid #333; color: #00ff41; padding: 0.8rem; font-family: monospace; font-size: 0.9rem; }
+        .form-input:focus, .form-textarea:focus { outline: none; border-color: #00ff41; box-shadow: 0 0 5px rgba(0, 255, 65, 0.3); }
+        .form-textarea { height: 100px; }
+        .status-active { color: #4CAF50; }
+        .status-inactive { color: #ff4444; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>TorStart Admin Panel</h1>
+        <p>Site Management Interface</p>
+    </div>
+
+    <div class="container">
+        <div class="warning">
+            ⚠️ ADMIN ACCESS - This panel is only accessible via Tor hidden service
+        </div>
+
+        <div class="form-section">
+            <h2 class="form-title">Add New Site</h2>
+            <form method="post" action="/admin/sites">
+                <div class="form-group">
+                    <label for="name">Site Name:</label>
+                    <input type="text" id="name" name="name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="subdomain">Subdomain:</label>
+                    <input type="text" id="subdomain" name="subdomain" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description:</label>
+                    <textarea id="description" name="description" class="form-textarea"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category:</label>
+                    <select id="category" name="category" class="form-input">
+                        <option value="forum">Forum</option>
+                        <option value="marketplace">Marketplace</option>
+                        <option value="service">Service</option>
+                        <option value="general">General</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="admin_xmpp">Admin XMPP:</label>
+                    <input type="email" id="admin_xmpp" name="admin_xmpp" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin_pgp">Admin PGP Public Key:</label>
+                    <textarea id="admin_pgp" name="admin_pgp" class="form-textarea" required></textarea>
+                </div>
+                <button type="submit" class="btn">Add Site</button>
+            </form>
+        </div>
+
+        <h2 style="color: #ff4444; margin-bottom: 1rem;">Existing Sites</h2>
+        <table class="sites-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Subdomain</th>
+                    <th>Category</th>
+                    <th>Admin XMPP</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .sites}}
+                <tr>
+                    <td>{{.ID}}</td>
+                    <td>{{.Name}}</td>
+                    <td>{{.Subdomain}}.torstart.link</td>
+                    <td>{{.Category}}</td>
+                    <td>{{.AdminXMPP}}</td>
+                    <td>
+                        {{if .IsActive}}
+                        <span class="status-active">Active</span>
+                        {{else}}
+                        <span class="status-inactive">Inactive</span>
+                        {{end}}
+                    </td>
+                    <td>
+                        <a href="/admin/sites/{{.ID}}/edit" class="btn">Edit</a>
+                        <button class="btn btn-danger" onclick="deleteSite({{.ID}})">Delete</button>
+                    </td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function deleteSite(id) {
+            if (confirm('Are you sure you want to delete this site?')) {
+                fetch('/admin/sites/' + id, {
+                    method: 'DELETE'
+                }).then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
